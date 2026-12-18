@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Stream from '../components/Stream.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).filter((p) => p.data.kind === 'note');
+---
+<Base title="Notes">
+  <h1>Notes</h1>
+  <Stream posts={posts} />
+</Base>

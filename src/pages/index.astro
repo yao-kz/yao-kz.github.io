@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Stream from '../components/Stream.astro';
+import { getPosts } from '../lib/posts';
+import { SITE } from '../site';
+---
+<Base>
+  <h1 class="tagline">{SITE.description}</h1>
+  <Stream posts={await getPosts()} />
+</Base>

@@ -1,0 +1,24 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import PostDate from './PostDate.astro';
+import { url } from '../lib/url';
+
+const { posts } = Astro.props as { posts: CollectionEntry<'posts'>[] };
+// Notes are short enough to read in place. Essays link to their own page.
+const items = await Promise.all(
+  posts.map(async (post) => ({ post, Content: post.data.kind === 'note' ? (await render(post)).Content : null })),
+);
+---
+{items.length === 0 && <p class="empty">Nothing published yet.</p>}
+{items.map(({ post, Content }) => (
+  <article class:list={['entry', post.data.kind]}>
+    <div class="meta">
+      <PostDate date={post.data.date} />
+      {post.data.draft && <span class="draft">Draft</span>}
+    </div>
+    <div>
+      <h2><a href={url(`/posts/${post.id}/`)}>{post.data.title}</a></h2>
+      {Content ? <div class="prose"><Content /></div> : post.data.description && <p class="summary">{post.data.description}</p>}
+    </div>
+  </article>
+))}

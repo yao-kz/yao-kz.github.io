@@ -1,0 +1,27 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostDate from '../../components/PostDate.astro';
+import { getPosts } from '../../lib/posts';
+import { SITE } from '../../site';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props as { post: CollectionEntry<'posts'> };
+const { Content } = await render(post);
+const replyHref = SITE.email && `mailto:${SITE.email}?subject=${encodeURIComponent(`Re: ${post.data.title}`)}`;
+---
+<Base title={post.data.title} description={post.data.description}>
+  <article>
+    <h1>{post.data.title}</h1>
+    <div class="meta post-meta">
+      <PostDate date={post.data.date} />
+      <a href={url(`/${post.data.kind}s/`)}>{post.data.kind === 'note' ? 'Note' : 'Essay'}</a>
+      {post.data.draft && <span class="draft">Draft</span>}
+    </div>
+    <div class="prose"><Content /></div>
+    {replyHref && <p class="reply"><a href={replyHref}>Reply by email</a></p>}
+  </article>
+</Base>

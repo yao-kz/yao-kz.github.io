@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site';
+import { url } from '../lib/url';
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.description } = Astro.props;
+const path = Astro.url.pathname;
+const links = [['/', 'All'], ['/notes/', 'Notes'], ['/essays/', 'Essays'], ['/about/', 'About']].map(([href, label]) => [url(href), label]);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title ? `${title} | ${SITE.title}` : SITE.title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={url('/rss.xml')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="name" href={url('/')}>{SITE.title}</a>
+      <nav aria-label="Main">
+        {links.map(([href, label]) => (
+          <a href={href} aria-current={path.replace(/\/?$/, '/') === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer><a href={url('/rss.xml')}>RSS</a></footer>
+  </body>
+</html>
